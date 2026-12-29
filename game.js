@@ -2197,9 +2197,10 @@
       this.drawParallaxMountains(ctx, th);
       this.drawHorizonSailboat(ctx, th);
 
-      // 3. Distant Back Waves
+      // 3. Distant Back Waves & Tidepool Underwater Floor
       this.drawWaveLayer(ctx, WATER_Y - 12, 9, 0.0085, 1.35, th.waterBack, false);
       this.drawWaveLayer(ctx, WATER_Y + 6, 11, 0.011, 1.8, th.waterMid, true, th.foam);
+      this.drawTidepoolDetails(ctx, th);
 
       // 4. World Entities
       this.drawPlatforms(ctx, th);
@@ -2451,6 +2452,53 @@
       ctx.restore();
     }
 
+    drawTidepoolDetails(ctx, th) {
+      // Shimmering caustic light ribbons rippling across the tidepool water
+      ctx.save();
+      const causticColor = th.starsVisible > 0.5 ? 'rgba(130, 224, 255, 0.16)' : 'rgba(220, 255, 250, 0.24)';
+      ctx.fillStyle = causticColor;
+      for (let i = 0; i < 14; i++) {
+        const cx = (((i * 120 + this.time * 18 - this.camX * 0.45) % (LOGIC_W + 160)) + (LOGIC_W + 160)) % (LOGIC_W + 160) - 80;
+        const cy = WATER_Y + 18 + (i % 3) * 14 + Math.sin(this.time * 2.2 + i) * 3;
+        const cw = 34 + Math.sin(this.time * 1.9 + i * 1.4) * 12;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, cw, 3.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Gently swaying kelp fronds rising from the tidepool floor
+      const kelpCount = 12;
+      for (let i = 0; i < kelpCount; i++) {
+        const kx = (((i * 145 + 40 - this.camX * 0.52) % (LOGIC_W + 180)) + (LOGIC_W + 180)) % (LOGIC_W + 180) - 90;
+        const kh = 34 + (i % 3) * 14;
+        const sway = Math.sin(this.time * 1.8 + i * 0.9) * 10;
+        ctx.strokeStyle = i % 2 === 0 ? 'rgba(24, 138, 122, 0.65)' : 'rgba(42, 168, 144, 0.58)';
+        ctx.lineWidth = 5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(kx, LOGIC_H);
+        ctx.quadraticCurveTo(kx + sway * 0.6, LOGIC_H - kh * 0.55, kx + sway, LOGIC_H - kh);
+        ctx.stroke();
+      }
+
+      // Smooth rounded tidepool foreground stones peeking at the waterline
+      for (let i = 0; i < 9; i++) {
+        const rx = (((i * 185 + 25 - this.camX * 0.58) % (LOGIC_W + 220)) + (LOGIC_W + 220)) % (LOGIC_W + 220) - 110;
+        const rw = 26 + (i % 3) * 14;
+        const rh = 14 + (i % 2) * 8;
+        const ry = WATER_Y + 26 + (i % 2) * 6;
+        ctx.fillStyle = th.rockDark;
+        ctx.beginPath();
+        ctx.ellipse(rx, ry, rw, rh, 0, Math.PI, 0);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+        ctx.beginPath();
+        ctx.ellipse(rx - rw * 0.2, ry - rh * 0.45, rw * 0.45, rh * 0.28, -0.15, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
     drawPlatforms(ctx, th) {
       for (const p of this.platforms) {
         if (p.x + p.w < this.camX - 80 || p.x > this.camX + LOGIC_W + 80) continue;
@@ -2509,6 +2557,74 @@
             ctx.quadraticCurveTo(x + gx + sway, y - 9, x + gx + sway * 1.4, y - 12);
             ctx.stroke();
           }
+
+          // Tidepool barnacles & tiny coral starfish clinging to rock faces
+          ctx.fillStyle = 'rgba(232, 240, 238, 0.65)';
+          for (let bx = 26; bx < p.w - 26; bx += 68) {
+            const by = y + 36 + ((p.x + bx) % 28);
+            ctx.beginPath();
+            ctx.arc(x + bx, by, 4.2, Math.PI, 0);
+            ctx.arc(x + bx + 6, by + 2, 3.2, Math.PI, 0);
+            ctx.fill();
+          }
+          if (p.w >= 180) {
+            ctx.save();
+            ctx.translate(x + p.w - 42, y + 54);
+            ctx.rotate(0.28);
+            ctx.fillStyle = '#ff8a75';
+            drawStarPath(ctx, 0, 0, 5, 8.5, 4);
+            ctx.fill();
+            ctx.restore();
+          }
+
+          // Decorative coral fan & colorful tidepool shells on rock tops
+          if (p.w >= 160) {
+            // Small scalloped shell near left edge
+            ctx.fillStyle = '#ffd6c4';
+            ctx.beginPath();
+            ctx.arc(x + 34, y + 1, 6, Math.PI, 0);
+            ctx.closePath();
+            ctx.fill();
+            ctx.strokeStyle = '#c47c64';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(x + 34, y + 1);
+            ctx.lineTo(x + 31, y - 4);
+            ctx.moveTo(x + 34, y + 1);
+            ctx.lineTo(x + 37, y - 4);
+            ctx.stroke();
+
+            // Swaying coral sea-plant tuft on right side
+            const plantSway = Math.sin(this.time * 2.2 + p.x * 0.03) * 3;
+            ctx.strokeStyle = '#ff7e82';
+            ctx.lineWidth = 3.2;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(x + p.w - 30, y + 1);
+            ctx.quadraticCurveTo(x + p.w - 34 + plantSway, y - 12, x + p.w - 38 + plantSway, y - 16);
+            ctx.moveTo(x + p.w - 30, y + 1);
+            ctx.quadraticCurveTo(x + p.w - 28 + plantSway * 0.8, y - 14, x + p.w - 26 + plantSway, y - 19);
+            ctx.moveTo(x + p.w - 30, y + 1);
+            ctx.quadraticCurveTo(x + p.w - 22 + plantSway, y - 10, x + p.w - 20 + plantSway, y - 13);
+            ctx.stroke();
+          }
+          if (p.w >= 230) {
+            // Tiny cream spiral shell
+            ctx.fillStyle = '#fff1cf';
+            ctx.beginPath();
+            ctx.ellipse(x + p.w * 0.56, y - 2, 7, 4.5, -0.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#b58d52';
+            ctx.lineWidth = 1.1;
+            ctx.stroke();
+          }
+
+          // Wet waterline foam sheen at the rock base
+          const baseWaterY = WATER_Y - 12;
+          if (y + p.h > baseWaterY && y < baseWaterY) {
+            ctx.fillStyle = 'rgba(220, 255, 250, 0.42)';
+            ctx.fillRect(x + 6, baseWaterY - 3, p.w - 12, 6);
+          }
         } else if (p.kind === 'pier') {
           // Timber pilings into the ocean
           const pilingCount = Math.max(2, Math.floor(p.w / 95));
@@ -2550,6 +2666,27 @@
           ctx.fillStyle = '#473020';
           for (let dx = 14; dx < p.w; dx += 28) {
             ctx.fillRect(x + dx - 1.5, y + 11, 3, 3);
+          }
+
+          // Decorative harbor bollard & coiled rope on wide piers
+          if (p.w >= 220) {
+            const bx = x + p.w - 36;
+            ctx.fillStyle = '#3d2c20';
+            ctx.beginPath();
+            ctx.roundRect(bx - 6, y - 16, 12, 16, [4, 4, 0, 0]);
+            ctx.fill();
+            ctx.fillStyle = '#634835';
+            ctx.beginPath();
+            ctx.ellipse(bx, y - 16, 7.5, 3, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#d4b483';
+            ctx.lineWidth = 2.6;
+            ctx.beginPath();
+            ctx.moveTo(bx - 6.5, y - 7);
+            ctx.lineTo(bx + 6.5, y - 5);
+            ctx.moveTo(bx - 6.5, y - 3);
+            ctx.lineTo(bx + 6.5, y - 1);
+            ctx.stroke();
           }
         } else if (p.kind === 'bridge') {
           // Thin one-way driftwood boardwalk with sagging rope
