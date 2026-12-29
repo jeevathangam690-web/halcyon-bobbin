@@ -317,29 +317,29 @@
       rayAlpha: 0.1,
     },
     coral: {
-      name: 'Coral Archway',
-      swatch: 'linear-gradient(180deg, #2d87b8 0%, #7cd2d9 44%, #ffd09e 76%, #168091 77%, #074457 100%)',
-      skyTop: '#246ea6',
-      skyMid: '#67c4cc',
-      skyHorizon: '#ffd2a3',
-      sunColor: '#ffefc2',
-      sunGlow: 'rgba(255, 190, 122, 0.55)',
-      sunPos: { x: 0.28, y: 0.32, r: 62 },
-      cloudColor: 'rgba(255, 245, 232, 0.82)',
-      cloudShadow: 'rgba(229, 168, 134, 0.38)',
-      mountainFar: '#6b94ad',
-      mountainMid: '#46748b',
-      mountainNear: '#27596e',
-      waterBack: '#118f9e',
-      waterMid: '#0c7382',
-      waterFront: '#074e5e',
-      foam: 'rgba(235, 255, 248, 0.85)',
-      rockTop: '#ff907e',
-      rockTopDark: '#d8655e',
-      rockBody: '#a38982',
-      rockDark: '#695350',
-      starsVisible: 0.12,
-      rayAlpha: 0.12,
+      name: 'Moon Tide Coast',
+      swatch: 'linear-gradient(180deg, #0b1936 0%, #1c3d6b 48%, #5da8cc 78%, #0c4d6e 79%, #051d30 100%)',
+      skyTop: '#0a1630',
+      skyMid: '#183763',
+      skyHorizon: '#4e96bd',
+      sunColor: '#e8f5ff',
+      sunGlow: 'rgba(182, 232, 255, 0.48)',
+      sunPos: { x: 0.74, y: 0.24, r: 54 },
+      cloudColor: 'rgba(205, 228, 248, 0.56)',
+      cloudShadow: 'rgba(28, 56, 94, 0.52)',
+      mountainFar: '#274d75',
+      mountainMid: '#193859',
+      mountainNear: '#102640',
+      waterBack: '#0d5678',
+      waterMid: '#093f5c',
+      waterFront: '#052538',
+      foam: 'rgba(202, 245, 255, 0.78)',
+      rockTop: '#64d2c7',
+      rockTopDark: '#2c8a8c',
+      rockBody: '#5d738a',
+      rockDark: '#364659',
+      starsVisible: 0.92,
+      rayAlpha: 0.08,
     },
     tempest: {
       name: 'Halcyon Dusk',
@@ -465,7 +465,7 @@
     {
       id: 1,
       theme: 'coral',
-      title: 'Coral Archway',
+      title: 'Moon Tide Coast',
       subtitle: 'Stage 2',
       worldWidth: 3920,
       spawn: { x: 100, y: 480 },
@@ -1400,7 +1400,7 @@
         windForce: 0,
       };
 
-      // Beginner seam patterns for Level 1 tutorial, escalating on later stages
+      // Beginner seam patterns for Level 1 tutorial, more complex on Moon Tide Coast & beyond
       this.seamPatterns =
         index === 0
           ? [
@@ -1408,11 +1408,17 @@
               ['E', 'Q'],
               ['Q', 'E', 'Q'],
             ]
-          : [
-              ['Q', 'E', 'Q'],
-              ['E', 'Q', 'E'],
-              ['Q', 'Q', 'E', 'Q'],
-            ];
+          : index === 1
+            ? [
+                ['Q', 'E', 'Q', 'E'],
+                ['E', 'E', 'Q', 'E'],
+                ['Q', 'E', 'E', 'Q'],
+              ]
+            : [
+                ['Q', 'E', 'Q'],
+                ['E', 'Q', 'E'],
+                ['Q', 'Q', 'E', 'Q'],
+              ];
       this.seamIndex = 0;
       this.seamProgress = 0;
       this.renderSeamHUD();
@@ -3109,6 +3115,9 @@
       const wrapsB = Math.max(1, Math.round((1 - ratio) * 5));
       drawAnchor(ax, ay, 'Q', wrapsA);
       drawAnchor(bx, by, 'E', wrapsB);
+      if (this.levelIndex >= 1) {
+        drawAnchor((ax + bx) * 0.5, (ay + by) * 0.5 - 24, 'R', 3);
+      }
 
       ctx.save();
       ctx.translate(px, py);
