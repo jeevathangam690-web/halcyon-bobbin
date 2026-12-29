@@ -1662,8 +1662,16 @@
             gravity: 160,
             shape: 'star',
           });
-          this.seamIndex = (this.seamIndex + 1) % this.seamPatterns.length;
+          this.seamIndex++;
           this.seamProgress = 0;
+          // On Level 1 tutorial, completing all seam patterns opens the Level 1 completion screen
+          if (this.levelIndex === 0 && this.seamIndex >= this.seamPatterns.length) {
+            this.goalLit = true;
+            this.audio.playVictory();
+            this.completeStage();
+            return;
+          }
+          this.seamIndex = this.seamIndex % this.seamPatterns.length;
         }
       } else {
         this.seamProgress = pattern[0] === key ? 1 : 0;
