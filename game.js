@@ -1955,13 +1955,19 @@
       pl.groundPlat = null;
       pl.y += pl.vy * dt;
 
+      // Clamp vertical ceiling so high spring bounces stay cleanly in bounds
+      if (pl.y < -60) {
+        pl.y = -60;
+        if (pl.vy < 0) pl.vy = 0;
+      }
+
       for (const p of this.platforms) {
         if (p.kind === 'crumble' && p.crumbleState === 'gone') continue;
         if (!aabbOverlap(pl, p)) continue;
 
         const oneWay = p.kind === 'bridge' || p.kind === 'crumble' || p.kind === 'moving';
         if (oneWay) {
-          if (pl.vy >= 0 && prevBottom <= p.prevY + 12) {
+          if (pl.vy >= 0 && prevBottom <= p.prevY + 16) {
             pl.y = p.y - pl.h;
             pl.vy = 0;
             pl.onGround = true;
@@ -1972,14 +1978,20 @@
             }
           }
         } else {
-          if (pl.vy >= 0 && prevBottom <= p.y + 18) {
+          if (pl.vy >= 0 && prevBottom <= p.y + 20) {
             pl.y = p.y - pl.h;
             pl.vy = 0;
             pl.onGround = true;
             pl.groundPlat = p;
-          } else if (pl.vy < 0 && pl.y >= p.y + p.h - 20) {
+          } else if (pl.vy < 0 && pl.y >= p.y + p.h - 22) {
             pl.y = p.y + p.h;
             pl.vy = 0;
+          } else if (pl.x + pl.w * 0.5 < p.x + p.w * 0.5) {
+            pl.x = p.x - pl.w;
+            pl.vx = Math.min(0, pl.vx);
+          } else {
+            pl.x = p.x + p.w;
+            pl.vx = Math.max(0, pl.vx);
           }
         }
       }
