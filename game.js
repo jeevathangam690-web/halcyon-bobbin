@@ -2917,27 +2917,66 @@
         ctx.stroke();
       }
 
-      ctx.strokeStyle = '#fff3b8';
-      ctx.lineWidth = 3;
-      ctx.setLineDash([7, 5]);
-      ctx.beginPath();
-      ctx.moveTo(ax, ay);
-      ctx.quadraticCurveTo(mx, my, bx, by);
-      ctx.stroke();
-      ctx.setLineDash([]);
+      // Dynamic wind ripple amplitude & multi-layer realistic 2D thread connecting A -> Bobbin -> B
+      const ratio = tl.thread / tl.maxThread;
+      const tension = this.keys.wind ? 1.4 : this.keys.unwind ? 0.55 : 0.9;
+      const ripple = Math.sin(this.time * 9.5) * (3.5 + Math.abs(tl.vel) * 6) / tension;
 
-      const drawAnchor = (x, y, label) => {
+      const drawRealisticStrand = (x1, y1, x2, y2, sag) => {
+        const cx = (x1 + x2) * 0.5;
+        const cy = (y1 + y2) * 0.5 + sag + ripple * 0.45;
+        // Soft drop shadow for depth
+        ctx.strokeStyle = 'rgba(6, 26, 40, 0.34)';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1 + 3);
+        ctx.quadraticCurveTo(cx, cy + 3, x2, y2 + 3);
+        ctx.stroke();
+        // Warm outer hemp braid
+        ctx.strokeStyle = '#d4a652';
+        ctx.lineWidth = 3.8;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.quadraticCurveTo(cx, cy, x2, y2);
+        ctx.stroke();
+        // Twisted bright cotton core
+        ctx.strokeStyle = '#fff5cf';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 4]);
+        ctx.lineDashOffset = -this.time * 24 * (tl.vel >= 0 ? 1 : -1) - tl.spin * 6;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.quadraticCurveTo(cx, cy, x2, y2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      };
+
+      drawRealisticStrand(ax, ay, px, py, slack * 0.48);
+      drawRealisticStrand(px, py, bx, by, slack * 0.58);
+
+      const drawAnchor = (x, y, label, wrapCount) => {
         ctx.fillStyle = '#334c5e';
-        ctx.fillRect(x - 4, y, 8, 130);
+        ctx.fillRect(x - 4.5, y, 9, 130);
+
+        // Visible wound thread coils wrapping around the required anchor node
+        ctx.strokeStyle = '#fff1b5';
+        ctx.lineWidth = 2.6;
+        for (let i = 0; i < wrapCount; i++) {
+          const wy = y + 14 + i * 5;
+          ctx.beginPath();
+          ctx.ellipse(x, wy, 7.5, 2.2, 0.12, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
         ctx.fillStyle = '#f4c85b';
         ctx.beginPath();
-        ctx.arc(x, y, 9, 0, Math.PI * 2);
+        ctx.arc(x, y, 9.5, 0, Math.PI * 2);
         ctx.fill();
         ctx.strokeStyle = '#755011';
         ctx.lineWidth = 2;
         ctx.stroke();
 
-        ctx.fillStyle = 'rgba(5, 28, 44, 0.78)';
+        ctx.fillStyle = 'rgba(5, 28, 44, 0.8)';
         ctx.beginPath();
         ctx.roundRect(x - 16, y - 30, 32, 18, 9);
         ctx.fill();
@@ -2946,8 +2985,10 @@
         ctx.textAlign = 'center';
         ctx.fillText(label, x, y - 17);
       };
-      drawAnchor(ax, ay, 'Q');
-      drawAnchor(bx, by, 'E');
+      const wrapsA = Math.max(1, Math.round(ratio * 5));
+      const wrapsB = Math.max(1, Math.round((1 - ratio) * 5));
+      drawAnchor(ax, ay, 'Q', wrapsA);
+      drawAnchor(bx, by, 'E', wrapsB);
 
       ctx.save();
       ctx.translate(px, py);
