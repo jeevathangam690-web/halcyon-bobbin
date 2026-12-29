@@ -400,6 +400,11 @@ kbd {
   box-shadow: 0 0 8px rgba(244, 200, 91, 0.75);
 }
 
+.thread-fill.is-low {
+  background: linear-gradient(90deg, #d94a53 0%, #ff6b6b 70%, #ffa896 100%);
+  box-shadow: 0 0 10px rgba(255, 107, 107, 0.9);
+}
+
 .thread-pct {
   font-size: 0.72rem;
   font-weight: 800;

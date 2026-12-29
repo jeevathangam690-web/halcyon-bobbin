@@ -1661,6 +1661,25 @@
       this.renderSeamHUD();
     }
 
+    triggerSpoolFailure() {
+      this.mode = 'gameover';
+      this.audio.playGameOver();
+      if (this.score > this.save.bestScore) {
+        this.save.bestScore = this.score;
+        this.persistSave();
+        this.updateFooterBest();
+      }
+      const eyebrow = this.ui.overlayGameOver.querySelector('.eyebrow');
+      const title = this.ui.overlayGameOver.querySelector('.card-title');
+      const desc = this.ui.overlayGameOver.querySelector('.card-desc');
+      if (eyebrow) eyebrow.textContent = 'Spool Empty';
+      if (title) title.textContent = 'Out of Thread';
+      if (desc) desc.textContent = 'Your spool energy ran out during thread operations. Collect pearls to refill or try again!';
+      this.ui.overScore.textContent = this.score.toLocaleString();
+      this.ui.overPearls.textContent = `${this.pearlsCollected}/${this.totalPearls}`;
+      this.ui.overlayGameOver.classList.remove('is-hidden');
+    }
+
     renderSeamHUD() {
       if (!this.ui.hudSeamSteps || !this.seamPatterns) return;
       const pattern = this.seamPatterns[this.seamIndex % this.seamPatterns.length];
@@ -1681,12 +1700,17 @@
       if (this.mode === 'playing') {
         if (this.keys.unwind && tl.thread > 0) {
           tl.vel += 1.45 * dt;
-          tl.thread = Math.max(0, tl.thread - 34 * dt);
-        } else if (this.keys.wind && tl.thread < tl.maxThread) {
+          tl.thread = Math.max(0, tl.thread - 22 * dt);
+        } else if (this.keys.wind && tl.thread > 0) {
           tl.vel -= 1.65 * dt;
-          tl.thread = Math.min(tl.maxThread, tl.thread + 38 * dt);
+          tl.thread = Math.max(0, tl.thread - 14 * dt);
         } else {
           tl.vel += tl.windForce * 0.52 * dt;
+        }
+
+        if (tl.thread <= 0 && !this.goalLit) {
+          this.triggerSpoolFailure();
+          return;
         }
       } else {
         tl.vel += tl.windForce * 0.45 * dt;
@@ -2085,6 +2109,9 @@
           p.collected = true;
           this.pearlsCollected++;
           this.score += 50;
+          if (this.threadLine) {
+            this.threadLine.thread = Math.min(this.threadLine.maxThread, this.threadLine.thread + 12);
+          }
           this.audio.playPearl();
           this.particles.spawnBurst(p.x, py, 8, {
             colors: ['#ffffff', '#b8fff7', '#6be8df'],
@@ -2294,6 +2321,7 @@
       if (this.threadLine && this.ui.hudThreadFill) {
         const pct = Math.round((this.threadLine.thread / this.threadLine.maxThread) * 100);
         this.ui.hudThreadFill.style.width = `${clamp(pct, 0, 100)}%`;
+        this.ui.hudThreadFill.classList.toggle('is-low', pct <= 25);
         this.ui.hudThreadPct.textContent = `${pct}%`;
       }
 
