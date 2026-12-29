@@ -1368,7 +1368,7 @@
         phase: rand(0, Math.PI * 2),
       }));
 
-      // Moving Moon Tide Eddies (predictable animated swirling obstacles in Level 2+)
+      // Moving Moon Tide Eddies (predictable animated swirling obstacles in Level 2 & Finale)
       this.eddies =
         index === 1
           ? [
@@ -1377,7 +1377,13 @@
               { cx: 2500, cy: 335, rx: 145, ry: 22, r: 26, speed: 1.35, phase: 2.6 },
               { cx: 3110, cy: 375, rx: 95, ry: 0, r: 24, speed: 1.7, phase: 0.7 },
             ]
-          : [];
+          : index === 2
+            ? [
+                { cx: 1440, cy: 220, rx: 110, ry: 0, r: 24, speed: 1.6, phase: 0.4 },
+                { cx: 2490, cy: 330, rx: 135, ry: 28, r: 25, speed: 1.55, phase: 1.9 },
+                { cx: 3380, cy: 380, rx: 0, ry: 68, r: 24, speed: 1.7, phase: 0.9 },
+              ]
+            : [];
 
       this.enemies = def.enemies.map((e) => ({
         ...e,
@@ -1424,11 +1430,12 @@
                 ['Q', 'E', 'Q', 'E'],
                 ['E', 'E', 'Q', 'E'],
                 ['Q', 'E', 'E', 'Q'],
+                ['Q', 'Q', 'E', 'E', 'Q'],
               ]
             : [
-                ['Q', 'E', 'Q'],
-                ['E', 'Q', 'E'],
-                ['Q', 'Q', 'E', 'Q'],
+                ['Q', 'E', 'Q', 'E'],
+                ['E', 'Q', 'Q', 'E'],
+                ['Q', 'E', 'E', 'Q', 'E'],
               ];
       this.seamIndex = 0;
       this.seamProgress = 0;
