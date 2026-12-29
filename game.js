@@ -1379,9 +1379,10 @@
         h: e.kind === 'crab' ? 28 : 26,
       }));
 
-      this.pearls = def.pearls.map((p) => ({
+      this.pearls = def.pearls.map((p, idx) => ({
         x: p.x,
         y: p.y,
+        kind: idx % 4 === 2 ? 'shell' : 'pearl',
         collected: false,
         phase: rand(0, Math.PI * 2),
       }));
@@ -2122,9 +2123,13 @@
         if (Math.hypot(pcx - p.x, pcy - py) < 28) {
           p.collected = true;
           this.pearlsCollected++;
-          this.score += 50;
+          const isShell = p.kind === 'shell';
+          this.score += isShell ? 75 : 50;
           if (this.threadLine) {
-            this.threadLine.thread = Math.min(this.threadLine.maxThread, this.threadLine.thread + 12);
+            this.threadLine.thread = Math.min(this.threadLine.maxThread, this.threadLine.thread + (isShell ? 15 : 12));
+          }
+          if (isShell) {
+            this.particles.spawnPopup(p.x, py - 10, '+75', '#ffd6b0');
           }
           this.audio.playPearl();
           this.particles.spawnBurst(p.x, py, 8, {
@@ -3213,12 +3218,38 @@
     }
 
     drawCollectibles(ctx) {
-      // Pearls
+      // Pearls & Collectible Tidepool Shells
       for (const p of this.pearls) {
         if (p.collected) continue;
         const x = p.x - this.camX;
         if (x < -40 || x > LOGIC_W + 40) continue;
         const y = p.y + Math.sin(this.time * 3.4 + p.phase) * 5;
+
+        if (p.kind === 'shell') {
+          const sGlow = ctx.createRadialGradient(x, y, 2, x, y, 22);
+          sGlow.addColorStop(0, 'rgba(255, 210, 170, 0.65)');
+          sGlow.addColorStop(1, 'rgba(255, 210, 170, 0)');
+          ctx.fillStyle = sGlow;
+          ctx.beginPath();
+          ctx.arc(x, y, 22, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#ffd2b3';
+          ctx.strokeStyle = '#c46c52';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.arc(x, y + 3, 11, Math.PI, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(x, y + 3);
+          ctx.lineTo(x - 5, y - 6);
+          ctx.moveTo(x, y + 3);
+          ctx.lineTo(x + 5, y - 6);
+          ctx.stroke();
+          continue;
+        }
 
         // Soft aura
         const glow = ctx.createRadialGradient(x, y, 2, x, y, 20);
