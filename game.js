@@ -2334,6 +2334,12 @@
           this.persistSave();
           this.updateFooterBest();
         }
+        const eyebrow = this.ui.overlayGameOver.querySelector('.eyebrow');
+        const title = this.ui.overlayGameOver.querySelector('.card-title');
+        const desc = this.ui.overlayGameOver.querySelector('.card-desc');
+        if (eyebrow) eyebrow.textContent = `${this.level.title} · Lost at Sea`;
+        if (title) title.textContent = 'Bobbin Drifted Out';
+        if (desc) desc.textContent = 'The tide claimed your last buoy. Ready for another voyage?';
         this.ui.overScore.textContent = this.score.toLocaleString();
         this.ui.overPearls.textContent = `${this.pearlsCollected}/${this.totalPearls}`;
         this.ui.overlayGameOver.classList.remove('is-hidden');
