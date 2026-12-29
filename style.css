@@ -395,6 +395,20 @@ kbd {
   transition: width 0.08s linear;
 }
 
+.thread-fill {
+  background: linear-gradient(90deg, #f4c85b 0%, #ffe899 60%, #7df9ee 100%);
+  box-shadow: 0 0 8px rgba(244, 200, 91, 0.75);
+}
+
+.thread-pct {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--brass);
+  min-width: 30px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
 /* Stage Banner Toast */
 .stage-banner {
   position: absolute;

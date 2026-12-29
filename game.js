@@ -789,6 +789,8 @@
         hudPearls: document.getElementById('hudPearls'),
         hudStars: document.getElementById('hudStars'),
         hudDashFill: document.getElementById('hudDashFill'),
+        hudThreadFill: document.getElementById('hudThreadFill'),
+        hudThreadPct: document.getElementById('hudThreadPct'),
         hudScore: document.getElementById('hudScore'),
         hudTime: document.getElementById('hudTime'),
         stageBanner: document.getElementById('stageBanner'),
@@ -854,6 +856,8 @@
         right: false,
         jump: false,
         dash: false,
+        wind: false,
+        unwind: false,
       };
       this.touch = {
         left: false,
@@ -1042,6 +1046,8 @@
           if (!e.repeat) this.dashBufferTimer = 0.12;
           this.keys.dash = true;
         }
+        if (code === 'KeyQ') this.keys.wind = true;
+        if (code === 'KeyE') this.keys.unwind = true;
       });
 
       window.addEventListener('keyup', (e) => {
@@ -1050,6 +1056,8 @@
         if (code === 'ArrowRight' || code === 'KeyD') this.keys.right = false;
         if (code === 'Space' || code === 'ArrowUp' || code === 'KeyW') this.keys.jump = false;
         if (code === 'ShiftLeft' || code === 'ShiftRight' || code === 'KeyK' || code === 'KeyX') this.keys.dash = false;
+        if (code === 'KeyQ') this.keys.wind = false;
+        if (code === 'KeyE') this.keys.unwind = false;
       });
 
       window.addEventListener('blur', () => {
@@ -1057,6 +1065,8 @@
         this.keys.right = false;
         this.keys.jump = false;
         this.keys.dash = false;
+        this.keys.wind = false;
+        this.keys.unwind = false;
         this.touch.left = false;
         this.touch.right = false;
       });
@@ -1368,6 +1378,18 @@
       }));
       this.totalPearls = this.pearls.length;
 
+      // Wind-driven bobbin between two anchor nodes
+      this.threadLine = {
+        a: { x: 285, y: 395 },
+        b: { x: 645, y: 375 },
+        t: 0.25,
+        vel: 0,
+        thread: 100,
+        maxThread: 100,
+        spin: 0,
+        windForce: 0,
+      };
+
       this.stars = def.stars.map((s) => ({
         x: s.x,
         y: s.y,
@@ -1471,6 +1493,7 @@
 
       // On Title Screen, animate Bobbin idling happily on the sunlit pier
       if (this.mode === 'title') {
+        this.updateThreadBobbin(dt);
         this.player.onGround = true;
         this.player.blinkTimer -= dt;
         if (this.player.blinkTimer <= -0.13) this.player.blinkTimer = rand(2.2, 4.8);
@@ -1521,6 +1544,7 @@
 
       this.updatePlatforms(dt);
       this.updateSprings(dt);
+      this.updateThreadBobbin(dt);
       this.updatePlayer(dt);
       this.updateEnemies(dt);
       this.updateCollectibles(dt);
@@ -1589,6 +1613,40 @@
       for (const s of this.springs) {
         s.compress = Math.max(0, s.compress - dt * 5.2);
       }
+    }
+
+    updateThreadBobbin(dt) {
+      const tl = this.threadLine;
+      if (!tl) return;
+
+      tl.windForce = Math.sin(this.time * 1.15) * 0.42 + 0.14;
+
+      if (this.mode === 'playing') {
+        if (this.keys.unwind && tl.thread > 0) {
+          tl.vel += 1.45 * dt;
+          tl.thread = Math.max(0, tl.thread - 34 * dt);
+        } else if (this.keys.wind && tl.thread < tl.maxThread) {
+          tl.vel -= 1.65 * dt;
+          tl.thread = Math.min(tl.maxThread, tl.thread + 38 * dt);
+        } else {
+          tl.vel += tl.windForce * 0.52 * dt;
+        }
+      } else {
+        tl.vel += tl.windForce * 0.45 * dt;
+      }
+
+      tl.vel *= Math.pow(0.22, dt);
+      tl.t += tl.vel * dt;
+
+      if (tl.t <= 0) {
+        tl.t = 0;
+        tl.vel = Math.max(0, -tl.vel * 0.25);
+      } else if (tl.t >= 1) {
+        tl.t = 1;
+        tl.vel = Math.min(0, -tl.vel * 0.25);
+      }
+
+      tl.spin += tl.vel * 16 * dt + tl.windForce * 1.2 * dt;
     }
 
     updatePlayer(dt) {
@@ -2176,6 +2234,12 @@
         : 1 - this.player.dashCooldown / PHYSICS.dashCooldown;
       this.ui.hudDashFill.style.width = `${clamp(dashRatio * 100, 0, 100)}%`;
 
+      if (this.threadLine && this.ui.hudThreadFill) {
+        const pct = Math.round((this.threadLine.thread / this.threadLine.maxThread) * 100);
+        this.ui.hudThreadFill.style.width = `${clamp(pct, 0, 100)}%`;
+        this.ui.hudThreadPct.textContent = `${pct}%`;
+      }
+
       const starSlots = this.ui.hudStars.querySelectorAll('.star-slot');
       starSlots.forEach((el, idx) => {
         el.classList.toggle('is-earned', idx < this.starsCollected);
@@ -2213,6 +2277,7 @@
 
       // 4. World Entities
       this.drawPlatforms(ctx, th);
+      this.drawThreadLine(ctx);
       this.drawGoalLighthouse(ctx);
       this.drawCheckpoints(ctx);
       this.drawSprings(ctx);
@@ -2819,6 +2884,99 @@
         ctx.lineTo(x + s.w * 0.5 + 6, y + 7 + squash * 0.6);
         ctx.stroke();
       }
+    }
+
+    drawThreadLine(ctx) {
+      const tl = this.threadLine;
+      if (!tl) return;
+      const ax = tl.a.x - this.camX;
+      const ay = tl.a.y;
+      const bx = tl.b.x - this.camX;
+      const by = tl.b.y;
+      if (bx < -100 || ax > LOGIC_W + 100) return;
+
+      const slack = 12 + (1 - tl.thread / tl.maxThread) * 34;
+      const mx = (ax + bx) * 0.5;
+      const my = (ay + by) * 0.5 + slack;
+
+      const t = tl.t;
+      const inv = 1 - t;
+      const px = inv * inv * ax + 2 * inv * t * mx + t * t * bx;
+      const py = inv * inv * ay + 2 * inv * t * my + t * t * by;
+
+      ctx.save();
+      ctx.strokeStyle = 'rgba(220, 255, 252, 0.35)';
+      ctx.lineWidth = 2;
+      ctx.lineCap = 'round';
+      for (let i = 0; i < 3; i++) {
+        const wy = Math.min(ay, by) - 18 + i * 26;
+        const wx = ax + (((this.time * (95 + i * 20) + i * 110) % (bx - ax)));
+        ctx.beginPath();
+        ctx.moveTo(wx, wy);
+        ctx.lineTo(wx + 24, wy + Math.sin(this.time * 4 + i) * 3);
+        ctx.stroke();
+      }
+
+      ctx.strokeStyle = '#fff3b8';
+      ctx.lineWidth = 3;
+      ctx.setLineDash([7, 5]);
+      ctx.beginPath();
+      ctx.moveTo(ax, ay);
+      ctx.quadraticCurveTo(mx, my, bx, by);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      const drawAnchor = (x, y, label) => {
+        ctx.fillStyle = '#334c5e';
+        ctx.fillRect(x - 4, y, 8, 130);
+        ctx.fillStyle = '#f4c85b';
+        ctx.beginPath();
+        ctx.arc(x, y, 9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#755011';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = 'rgba(5, 28, 44, 0.78)';
+        ctx.beginPath();
+        ctx.roundRect(x - 16, y - 30, 32, 18, 9);
+        ctx.fill();
+        ctx.fillStyle = '#ffe899';
+        ctx.font = '800 10px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(label, x, y - 17);
+      };
+      drawAnchor(ax, ay, 'Q');
+      drawAnchor(bx, by, 'E');
+
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(tl.spin);
+      ctx.fillStyle = '#f4c85b';
+      ctx.strokeStyle = '#6b470c';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, 14, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      const spoolR = 4 + (tl.thread / tl.maxThread) * 6;
+      ctx.fillStyle = '#7df9ee';
+      ctx.beginPath();
+      ctx.arc(0, 0, spoolR, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = '#183242';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-9, 0);
+      ctx.lineTo(9, 0);
+      ctx.moveTo(0, -9);
+      ctx.lineTo(0, 9);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.restore();
     }
 
     drawCheckpoints(ctx) {
