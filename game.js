@@ -785,6 +785,7 @@
       this.ui = {
         headerStageTag: document.getElementById('headerStageTag'),
         hud: document.getElementById('hud'),
+        hudLevelVal: document.getElementById('hudLevelVal'),
         hudLives: document.getElementById('hudLives'),
         hudPearls: document.getElementById('hudPearls'),
         hudStars: document.getElementById('hudStars'),
@@ -2408,6 +2409,9 @@
       this.ui.hudPearls.textContent = `${this.pearlsCollected}/${this.totalPearls}`;
       this.ui.hudScore.textContent = this.score.toLocaleString();
       this.ui.hudTime.textContent = formatTime(this.stageTime);
+      if (this.ui.hudLevelVal) {
+        this.ui.hudLevelVal.textContent = String(this.levelIndex + 1);
+      }
 
       const dashRatio = this.player.dashCooldown <= 0
         ? 1
