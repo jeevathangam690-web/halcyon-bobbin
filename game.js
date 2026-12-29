@@ -1368,6 +1368,17 @@
         phase: rand(0, Math.PI * 2),
       }));
 
+      // Moving Moon Tide Eddies (predictable animated swirling obstacles in Level 2+)
+      this.eddies =
+        index === 1
+          ? [
+              { cx: 885, cy: 365, rx: 110, ry: 0, r: 24, speed: 1.5, phase: 0 },
+              { cx: 1755, cy: 255, rx: 0, ry: 72, r: 24, speed: 1.8, phase: 1.4 },
+              { cx: 2500, cy: 335, rx: 145, ry: 22, r: 26, speed: 1.35, phase: 2.6 },
+              { cx: 3110, cy: 375, rx: 95, ry: 0, r: 24, speed: 1.7, phase: 0.7 },
+            ]
+          : [];
+
       this.enemies = def.enemies.map((e) => ({
         ...e,
         baseY: e.y,
@@ -2002,6 +2013,20 @@
         }
       }
 
+      // Moon Tide Eddy hazards (predictable animated swirl paths)
+      if (this.eddies && this.eddies.length > 0) {
+        const pcx = pl.x + pl.w * 0.5;
+        const pcy = pl.y + pl.h * 0.5;
+        for (const ed of this.eddies) {
+          const ex = ed.cx + Math.sin(this.time * ed.speed + ed.phase) * ed.rx;
+          const ey = ed.cy + Math.cos(this.time * ed.speed + ed.phase) * ed.ry;
+          if (Math.hypot(pcx - ex, pcy - ey) < ed.r + 14) {
+            this.hurtPlayer(false);
+            break;
+          }
+        }
+      }
+
       // Water splash (fall out)
       if (pl.y > WATER_Y + 28) {
         this.audio.playSplash();
@@ -2406,6 +2431,7 @@
       this.drawCheckpoints(ctx);
       this.drawSprings(ctx);
       this.drawUrchins(ctx);
+      this.drawEddies(ctx);
       this.drawCollectibles(ctx);
       this.drawEnemies(ctx);
       this.drawPlayer(ctx);
@@ -3191,6 +3217,61 @@
         ctx.lineWidth = 2;
         ctx.stroke();
       }
+    }
+
+    drawEddies(ctx) {
+      if (!this.eddies || this.eddies.length === 0) return;
+      ctx.save();
+      for (const ed of this.eddies) {
+        const cx = ed.cx - this.camX;
+        if (cx + ed.rx < -80 || cx - ed.rx > LOGIC_W + 80) continue;
+
+        // Subtle dashed path indicator so players can read the predictable route
+        ctx.strokeStyle = 'rgba(130, 224, 255, 0.24)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([5, 6]);
+        ctx.beginPath();
+        ctx.ellipse(cx, ed.cy, Math.max(4, ed.rx), Math.max(4, ed.ry), 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        const ex = cx + Math.sin(this.time * ed.speed + ed.phase) * ed.rx;
+        const ey = ed.cy + Math.cos(this.time * ed.speed + ed.phase) * ed.ry;
+
+        // Outer glowing moonlit aura
+        const glow = ctx.createRadialGradient(ex, ey, 4, ex, ey, ed.r * 1.65);
+        glow.addColorStop(0, 'rgba(92, 224, 255, 0.55)');
+        glow.addColorStop(0.6, 'rgba(42, 118, 196, 0.28)');
+        glow.addColorStop(1, 'rgba(12, 34, 68, 0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(ex, ey, ed.r * 1.65, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Swirling spiral rings
+        ctx.save();
+        ctx.translate(ex, ey);
+        ctx.rotate(this.time * 4.8 + ed.phase);
+        ctx.strokeStyle = '#9ef2ff';
+        ctx.lineWidth = 3;
+        ctx.lineCap = 'round';
+        for (let i = 0; i < 3; i++) {
+          ctx.rotate((Math.PI * 2) / 3);
+          ctx.beginPath();
+          ctx.arc(0, 0, ed.r * 0.78, 0, Math.PI * 0.85);
+          ctx.stroke();
+        }
+        ctx.fillStyle = '#183f6e';
+        ctx.beginPath();
+        ctx.arc(0, 0, ed.r * 0.36, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#e6fbff';
+        ctx.beginPath();
+        ctx.arc(0, 0, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      ctx.restore();
     }
 
     drawUrchins(ctx) {
