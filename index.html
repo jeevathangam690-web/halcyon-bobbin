@@ -108,39 +108,154 @@
       <!-- Title Overlay -->
       <div class="overlay overlay--title" id="overlayTitle">
         <div class="overlay-card overlay-card--hero">
+          <div class="hero-crest" aria-hidden="true">
+            <span class="crest-bubble crest-bubble--1"></span>
+            <span class="crest-bubble crest-bubble--2"></span>
+            <span class="crest-bubble crest-bubble--3"></span>
+            <svg class="crest-icon" viewBox="0 0 48 48" width="44" height="44" fill="none">
+              <circle cx="24" cy="24" r="18" fill="rgba(7,39,60,0.65)" stroke="#f4c85b" stroke-width="2.5" />
+              <path d="M7 24a17 17 0 0 1 34 0H7Z" fill="#ff6b6b" />
+              <path d="M7 24a17 17 0 0 0 34 0H7Z" fill="#f8f5ec" />
+              <rect x="6" y="21.5" width="36" height="5" rx="2.5" fill="#f4c85b" />
+              <circle cx="24" cy="24" r="4" fill="#9efffa" stroke="#0c2938" stroke-width="2" />
+            </svg>
+          </div>
           <div class="eyebrow">A Coastal 2D Platformer</div>
-          <h1 class="game-title">Halcyon <span>Bobbin</span></h1>
+          <h1 class="game-title game-title--animated">Halcyon <span>Bobbin</span></h1>
+          <div class="title-wave" aria-hidden="true">
+            <svg viewBox="0 0 260 18" width="240" height="16" fill="none">
+              <path class="title-wave__path" d="M0 9 Q 32.5 1, 65 9 T 130 9 T 195 9 T 260 9" stroke="url(#waveGrad)" stroke-width="2.6" stroke-linecap="round" />
+              <defs>
+                <linearGradient id="waveGrad" x1="0" y1="0" x2="260" y2="0" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="rgba(93,232,223,0)" />
+                  <stop offset="30%" stop-color="#5de8df" />
+                  <stop offset="50%" stop-color="#fff3b0" />
+                  <stop offset="70%" stop-color="#5de8df" />
+                  <stop offset="100%" stop-color="rgba(93,232,223,0)" />
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
           <p class="game-subtitle">
             Leap across sunlit sea stacks, ride swaying ferry rafts, and light every lighthouse along the calm horizon.
           </p>
 
-          <div class="hero-actions">
-            <button class="btn btn--primary" id="btnPlay" type="button">
-              <span>Play Adventure</span>
+          <nav class="menu-actions" aria-label="Main Menu">
+            <button class="btn btn--primary btn--menu" id="btnPlay" type="button">
+              <span>Play</span>
               <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
                 <path d="M8 5v14l11-7z" />
               </svg>
             </button>
-            <button class="btn btn--ghost" id="btnStages" type="button">Select Stage</button>
+            <button class="btn btn--ghost btn--menu" id="btnInstructions" type="button">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M9.5 9a2.5 2.5 0 1 1 3.7 2.2c-.8.4-1.2 1-1.2 1.8" />
+                <circle cx="12" cy="17" r="0.8" fill="currentColor" />
+              </svg>
+              <span>Instructions</span>
+            </button>
+            <button class="btn btn--ghost btn--menu" id="btnCredits" type="button">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.7 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2" />
+              </svg>
+              <span>Credits</span>
+            </button>
+          </nav>
+
+          <div class="menu-subactions">
+            <button class="link-btn" id="btnStages" type="button">Select Stage</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Instructions Overlay -->
+      <div class="overlay is-hidden" id="overlayInstructions">
+        <div class="overlay-card overlay-card--wide">
+          <div class="card-header">
+            <div>
+              <div class="eyebrow">Voyage Guide</div>
+              <h2 class="card-title">Instructions</h2>
+            </div>
+            <button class="icon-btn icon-btn--dark" id="btnInstructionsClose" type="button" aria-label="Close Instructions">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
           </div>
 
-          <div class="controls-legend">
-            <div class="legend-item">
-              <span class="keys"><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd></span>
-              <span>Run</span>
+          <div class="info-grid">
+            <div class="info-section">
+              <h3 class="info-heading">Controls</h3>
+              <ul class="info-list">
+                <li><span class="keys"><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd></span><span>Run left &amp; right</span></li>
+                <li><span class="keys"><kbd>Space</kbd> / <kbd>W</kbd> / <kbd>↑</kbd></span><span>Jump &amp; Double Jump</span></li>
+                <li><span class="keys"><kbd>Shift</kbd> / <kbd>K</kbd> / <kbd>X</kbd></span><span>Sea-Jet Dash</span></li>
+                <li><span class="keys"><kbd>P</kbd> / <kbd>Esc</kbd></span><span>Pause game</span></li>
+                <li><span class="keys"><kbd>R</kbd> · <kbd>M</kbd></span><span>Restart · Mute audio</span></li>
+              </ul>
             </div>
-            <div class="legend-item">
-              <span class="keys"><kbd>Space</kbd> / <kbd>W</kbd> / <kbd>↑</kbd></span>
-              <span>Jump &amp; Double</span>
+            <div class="info-section">
+              <h3 class="info-heading">How to Play</h3>
+              <ul class="info-list info-list--notes">
+                <li><strong>Reach the Lighthouse</strong> at the end of each stage to light the beacon.</li>
+                <li><strong>Collect Pearls</strong> &amp; 3 hidden <strong>Compass Stars</strong> per stage for high scores.</li>
+                <li><strong>Stomp Crabs &amp; Gulls</strong> from above for a foam bounce and bonus points.</li>
+                <li><strong>Watch Out</strong> for spiky purple sea urchins, crumbling driftwood, and deep water.</li>
+                <li><strong>Lantern Buoys</strong> act as checkpoints; pink spring buoys launch you sky-high.</li>
+              </ul>
             </div>
-            <div class="legend-item">
-              <span class="keys"><kbd>Shift</kbd> / <kbd>K</kbd></span>
-              <span>Sea-Jet Dash</span>
+          </div>
+
+          <div class="stack-actions stack-actions--row">
+            <button class="btn btn--ghost" id="btnInstructionsBack" type="button">Back to Menu</button>
+            <button class="btn btn--primary" id="btnInstructionsPlay" type="button">Play Now</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Credits Overlay -->
+      <div class="overlay is-hidden" id="overlayCredits">
+        <div class="overlay-card overlay-card--wide overlay-card--credits">
+          <div class="card-header">
+            <div>
+              <div class="eyebrow">Behind the Horizon</div>
+              <h2 class="card-title">Credits</h2>
             </div>
-            <div class="legend-item">
-              <span class="keys"><kbd>P</kbd> / <kbd>Esc</kbd></span>
-              <span>Pause</span>
+            <button class="icon-btn icon-btn--dark" id="btnCreditsClose" type="button" aria-label="Close Credits">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="credits-list">
+            <div class="credit-row">
+              <span class="credit-role">Game &amp; Level Design</span>
+              <span class="credit-name">Halcyon Bobbin Team</span>
             </div>
+            <div class="credit-row">
+              <span class="credit-role">Ocean Art &amp; Canvas Rendering</span>
+              <span class="credit-name">Procedural HTML5 2D Canvas</span>
+            </div>
+            <div class="credit-row">
+              <span class="credit-role">Sound &amp; Ocean Ambience</span>
+              <span class="credit-name">Synthesized Web Audio API</span>
+            </div>
+            <div class="credit-row">
+              <span class="credit-role">Typography</span>
+              <span class="credit-name">Fraunces &amp; Plus Jakarta Sans</span>
+            </div>
+          </div>
+
+          <p class="credits-note">
+            Thank you for sailing with Bobbin! Built purely with HTML, CSS, and vanilla JavaScript.
+          </p>
+
+          <div class="stack-actions stack-actions--row">
+            <button class="btn btn--primary" id="btnCreditsBack" type="button">Back to Menu</button>
           </div>
         </div>
       </div>

@@ -796,6 +796,8 @@
         bannerTitle: document.getElementById('bannerTitle'),
         overlayTitle: document.getElementById('overlayTitle'),
         overlayStages: document.getElementById('overlayStages'),
+        overlayInstructions: document.getElementById('overlayInstructions'),
+        overlayCredits: document.getElementById('overlayCredits'),
         overlayPause: document.getElementById('overlayPause'),
         overlayClear: document.getElementById('overlayClear'),
         overlayGameOver: document.getElementById('overlayGameOver'),
@@ -1013,6 +1015,8 @@
           if (this.mode === 'playing') this.setPaused(true);
           else if (this.mode === 'paused') this.setPaused(false);
           else if (!this.ui.overlayStages.classList.contains('is-hidden')) this.closeStageSelect();
+          else if (!this.ui.overlayInstructions.classList.contains('is-hidden')) this.closeModal(this.ui.overlayInstructions);
+          else if (!this.ui.overlayCredits.classList.contains('is-hidden')) this.closeModal(this.ui.overlayCredits);
           return;
         }
         if (code === 'KeyR' && (this.mode === 'playing' || this.mode === 'paused')) {
@@ -1062,6 +1066,37 @@
       document.getElementById('btnStagesClose').addEventListener('click', () => {
         this.audio.playClick();
         this.closeStageSelect();
+      });
+      document.getElementById('btnInstructions').addEventListener('click', () => {
+        this.audio.unlock();
+        this.audio.playClick();
+        this.openModal(this.ui.overlayInstructions);
+      });
+      document.getElementById('btnInstructionsClose').addEventListener('click', () => {
+        this.audio.playClick();
+        this.closeModal(this.ui.overlayInstructions);
+      });
+      document.getElementById('btnInstructionsBack').addEventListener('click', () => {
+        this.audio.playClick();
+        this.closeModal(this.ui.overlayInstructions);
+      });
+      document.getElementById('btnInstructionsPlay').addEventListener('click', () => {
+        this.audio.unlock();
+        this.audio.playClick();
+        this.startLevel(0);
+      });
+      document.getElementById('btnCredits').addEventListener('click', () => {
+        this.audio.unlock();
+        this.audio.playClick();
+        this.openModal(this.ui.overlayCredits);
+      });
+      document.getElementById('btnCreditsClose').addEventListener('click', () => {
+        this.audio.playClick();
+        this.closeModal(this.ui.overlayCredits);
+      });
+      document.getElementById('btnCreditsBack').addEventListener('click', () => {
+        this.audio.playClick();
+        this.closeModal(this.ui.overlayCredits);
       });
       document.getElementById('btnMute').addEventListener('click', () => this.toggleMute());
       document.getElementById('btnPause').addEventListener('click', () => {
@@ -1159,9 +1194,21 @@
     hideAllOverlays() {
       this.ui.overlayTitle.classList.add('is-hidden');
       this.ui.overlayStages.classList.add('is-hidden');
+      this.ui.overlayInstructions.classList.add('is-hidden');
+      this.ui.overlayCredits.classList.add('is-hidden');
       this.ui.overlayPause.classList.add('is-hidden');
       this.ui.overlayClear.classList.add('is-hidden');
       this.ui.overlayGameOver.classList.add('is-hidden');
+    }
+
+    openModal(overlay) {
+      this.ui.overlayTitle.classList.add('is-hidden');
+      overlay.classList.remove('is-hidden');
+    }
+
+    closeModal(overlay) {
+      overlay.classList.add('is-hidden');
+      this.ui.overlayTitle.classList.remove('is-hidden');
     }
 
     openStageSelect() {
