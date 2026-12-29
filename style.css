@@ -409,6 +409,44 @@ kbd {
   font-variant-numeric: tabular-nums;
 }
 
+.hud-chip--seam {
+  gap: 7px;
+  padding: 6px 11px;
+}
+
+.seam-steps {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.seam-node {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: var(--ivory);
+  background: rgba(255, 255, 255, 0.14);
+  border: 1.5px solid rgba(182, 255, 247, 0.35);
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease, border-color 0.2s ease;
+}
+
+.seam-node.is-current {
+  border-color: var(--brass);
+  background: rgba(244, 200, 91, 0.25);
+  transform: scale(1.1);
+}
+
+.seam-node.is-done {
+  color: #1c1608;
+  background: linear-gradient(180deg, #fff1a8, #f4c85b);
+  border-color: #fff6c2;
+  box-shadow: 0 0 8px rgba(244, 200, 91, 0.7);
+}
+
 /* Stage Banner Toast */
 .stage-banner {
   position: absolute;

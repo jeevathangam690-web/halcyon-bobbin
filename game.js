@@ -791,6 +791,7 @@
         hudDashFill: document.getElementById('hudDashFill'),
         hudThreadFill: document.getElementById('hudThreadFill'),
         hudThreadPct: document.getElementById('hudThreadPct'),
+        hudSeamSteps: document.getElementById('hudSeamSteps'),
         hudScore: document.getElementById('hudScore'),
         hudTime: document.getElementById('hudTime'),
         stageBanner: document.getElementById('stageBanner'),
@@ -1046,8 +1047,14 @@
           if (!e.repeat) this.dashBufferTimer = 0.12;
           this.keys.dash = true;
         }
-        if (code === 'KeyQ') this.keys.wind = true;
-        if (code === 'KeyE') this.keys.unwind = true;
+        if (code === 'KeyQ') {
+          if (!e.repeat && this.mode === 'playing') this.recordSeamInput('Q');
+          this.keys.wind = true;
+        }
+        if (code === 'KeyE') {
+          if (!e.repeat && this.mode === 'playing') this.recordSeamInput('E');
+          this.keys.unwind = true;
+        }
       });
 
       window.addEventListener('keyup', (e) => {
@@ -1390,6 +1397,16 @@
         windForce: 0,
       };
 
+      // Seam pattern objectives (Q = Wind, E = Unwind)
+      this.seamPatterns = [
+        ['Q', 'E', 'Q'],
+        ['E', 'Q', 'E'],
+        ['Q', 'Q', 'E', 'Q'],
+      ];
+      this.seamIndex = 0;
+      this.seamProgress = 0;
+      this.renderSeamHUD();
+
       this.stars = def.stars.map((s) => ({
         x: s.x,
         y: s.y,
@@ -1613,6 +1630,46 @@
       for (const s of this.springs) {
         s.compress = Math.max(0, s.compress - dt * 5.2);
       }
+    }
+
+    recordSeamInput(key) {
+      if (!this.seamPatterns || this.goalLit) return;
+      const pattern = this.seamPatterns[this.seamIndex % this.seamPatterns.length];
+      if (pattern[this.seamProgress] === key) {
+        this.seamProgress++;
+        this.audio.playClick();
+        if (this.seamProgress >= pattern.length) {
+          this.score += 300;
+          this.audio.playStar();
+          this.showBanner('Seam Complete!', '+300 Bonus Points', 1.6);
+          this.particles.spawnPopup(this.player.x + this.player.w * 0.5, this.player.y - 18, 'SEAM +300!', '#ffe985');
+          this.particles.spawnBurst(this.player.x + this.player.w * 0.5, this.player.y + 10, 14, {
+            colors: ['#fff5bd', '#f4c85b', '#7df9ee'],
+            speedMin: 60,
+            speedMax: 200,
+            sizeMin: 2.5,
+            sizeMax: 5.5,
+            gravity: 160,
+            shape: 'star',
+          });
+          this.seamIndex = (this.seamIndex + 1) % this.seamPatterns.length;
+          this.seamProgress = 0;
+        }
+      } else {
+        this.seamProgress = pattern[0] === key ? 1 : 0;
+      }
+      this.renderSeamHUD();
+    }
+
+    renderSeamHUD() {
+      if (!this.ui.hudSeamSteps || !this.seamPatterns) return;
+      const pattern = this.seamPatterns[this.seamIndex % this.seamPatterns.length];
+      this.ui.hudSeamSteps.innerHTML = pattern
+        .map((step, idx) => {
+          const cls = idx < this.seamProgress ? 'is-done' : idx === this.seamProgress ? 'is-current' : '';
+          return `<span class="seam-node ${cls}">${step}</span>`;
+        })
+        .join('');
     }
 
     updateThreadBobbin(dt) {
