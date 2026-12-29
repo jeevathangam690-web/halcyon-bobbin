@@ -1562,6 +1562,19 @@
       // On Title Screen, animate Bobbin idling happily on the sunlit pier
       if (this.mode === 'title') {
         this.updateThreadBobbin(dt);
+        if (Math.random() < 0.08) {
+          this.particles.spawnBurst(rand(60, LOGIC_W - 60), rand(140, WATER_Y - 40), 1, {
+            colors: ['#fff5bd', '#b8fff7', '#ffffff'],
+            speedMin: 8,
+            speedMax: 24,
+            sizeMin: 1.6,
+            sizeMax: 3.5,
+            lifeMin: 0.8,
+            lifeMax: 1.5,
+            gravity: -18,
+            shape: 'star',
+          });
+        }
         this.player.onGround = true;
         this.player.blinkTimer -= dt;
         if (this.player.blinkTimer <= -0.13) this.player.blinkTimer = rand(2.2, 4.8);
@@ -2108,6 +2121,20 @@
       if (pl.onGround && Math.abs(pl.vx) > 18) {
         pl.animState = 'walk';
         pl.runCycle += Math.abs(pl.vx) * dt * 0.062;
+        if (Math.random() < 0.14) {
+          this.particles.spawnBurst(pl.x + pl.w * 0.5 - pl.facing * 8, pl.y + pl.h - 2, 1, {
+            colors: ['rgba(235, 255, 252, 0.72)', 'rgba(255, 245, 200, 0.65)'],
+            speedMin: 18,
+            speedMax: 52,
+            angleMin: Math.PI * 1.1,
+            angleMax: Math.PI * 1.9,
+            sizeMin: 1.8,
+            sizeMax: 3.6,
+            lifeMin: 0.2,
+            lifeMax: 0.36,
+            gravity: 110,
+          });
+        }
       } else if (pl.onGround) {
         pl.animState = 'idle';
         pl.runCycle = 0;
