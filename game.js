@@ -394,8 +394,8 @@
     {
       id: 0,
       theme: 'cove',
-      title: 'Sunlit Cove',
-      subtitle: 'Stage 1',
+      title: 'Sheltered Tidepool',
+      subtitle: 'Stage 1 · Tutorial',
       worldWidth: 3560,
       spawn: { x: 110, y: 490 },
       parTime: 55,
@@ -1291,7 +1291,7 @@
       this.loadLevel(0, true);
       this.ui.hud.classList.add('is-hidden');
       this.ui.overlayTitle.classList.remove('is-hidden');
-      this.ui.headerStageTag.textContent = 'Stage 1 · Sunlit Cove';
+      this.ui.headerStageTag.textContent = 'Stage 1 · Sheltered Tidepool';
     }
 
     startLevel(index) {
@@ -1399,12 +1399,19 @@
         windForce: 0,
       };
 
-      // Seam pattern objectives (Q = Wind, E = Unwind)
-      this.seamPatterns = [
-        ['Q', 'E', 'Q'],
-        ['E', 'Q', 'E'],
-        ['Q', 'Q', 'E', 'Q'],
-      ];
+      // Beginner seam patterns for Level 1 tutorial, escalating on later stages
+      this.seamPatterns =
+        index === 0
+          ? [
+              ['Q', 'E'],
+              ['E', 'Q'],
+              ['Q', 'E', 'Q'],
+            ]
+          : [
+              ['Q', 'E', 'Q'],
+              ['E', 'Q', 'E'],
+              ['Q', 'Q', 'E', 'Q'],
+            ];
       this.seamIndex = 0;
       this.seamProgress = 0;
       this.renderSeamHUD();
