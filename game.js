@@ -1738,7 +1738,12 @@
       tl.windForce = (Math.sin(this.time * 1.15) * 0.42 + 0.14) * tempDriftMult;
 
       if (this.mode === 'playing') {
-        if (this.keys.unwind && tl.thread > 0) {
+        if (this.keys.wind && this.keys.unwind && tl.thread > 0) {
+          // Balanced dual-key tension hold: stabilizes the bobbin with a gentle wind-spin burst
+          tl.vel *= 0.86;
+          tl.spin += 12 * dt;
+          tl.thread = Math.max(0, tl.thread - 10 * dt);
+        } else if (this.keys.unwind && tl.thread > 0) {
           tl.vel += 1.45 * dt;
           tl.thread = Math.max(0, tl.thread - 22 * dt);
         } else if (this.keys.wind && tl.thread > 0) {
@@ -3142,7 +3147,11 @@
       drawAnchor(ax, ay, 'Q', wrapsA);
       drawAnchor(bx, by, 'E', wrapsB);
       if (this.levelIndex >= 1) {
-        drawAnchor((ax + bx) * 0.5, (ay + by) * 0.5 - 24, 'R', 3);
+        const rx = (ax + bx) * 0.5;
+        const ry = (ay + by) * 0.5 - 24;
+        drawRealisticStrand(ax, ay, rx, ry, 8);
+        drawRealisticStrand(rx, ry, bx, by, 8);
+        drawAnchor(rx, ry, 'R', Math.max(1, Math.round(ratio * 4)));
       }
 
       ctx.save();
