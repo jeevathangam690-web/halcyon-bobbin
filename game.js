@@ -155,6 +155,17 @@
       filter.connect(gain);
       gain.connect(this.ctx.destination);
       src.start();
+
+      // Gentle pentatonic coastal harp background music loop
+      const melody = [261.63, 329.63, 392.0, 493.88, 392.0, 329.63, 293.66, 392.0];
+      let noteIdx = 0;
+      setInterval(() => {
+        if (this.muted || !this.ctx || this.ctx.state !== 'running') return;
+        const f = melody[noteIdx % melody.length];
+        noteIdx++;
+        this.tone({ freq: f, dur: 1.6, type: 'sine', vol: 0.028 });
+        this.tone({ freq: f * 2, dur: 0.9, type: 'triangle', vol: 0.01, delay: 0.04 });
+      }, 1450);
     }
 
     tone({ freq, endFreq, dur = 0.12, type = 'sine', vol = 0.14, delay = 0 }) {
@@ -226,6 +237,11 @@
       this.comboTimer = 1.6;
       this.tone({ freq: f, endFreq: f * 1.02, dur: 0.18, type: 'sine', vol: 0.11 });
       this.tone({ freq: f * 2, dur: 0.12, type: 'triangle', vol: 0.045, delay: 0.02 });
+    }
+
+    playShell() {
+      this.tone({ freq: 659.25, dur: 0.2, type: 'triangle', vol: 0.12 });
+      this.tone({ freq: 987.77, dur: 0.26, type: 'sine', vol: 0.1, delay: 0.06 });
     }
 
     playStar() {
@@ -2208,8 +2224,10 @@
           }
           if (isShell) {
             this.particles.spawnPopup(p.x, py - 10, '+75', '#ffd6b0');
+            this.audio.playShell();
+          } else {
+            this.audio.playPearl();
           }
-          this.audio.playPearl();
           this.particles.spawnBurst(p.x, py, 8, {
             colors: ['#ffffff', '#b8fff7', '#6be8df'],
             speedMin: 40,
