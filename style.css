@@ -431,6 +431,17 @@ kbd {
   color: #96f2ff;
 }
 
+.hud-chip--temp.is-warning {
+  border-color: #ff8a75;
+  box-shadow: 0 0 14px rgba(255, 138, 117, 0.72);
+  animation: tempWarn 0.45s ease-in-out infinite alternate;
+}
+
+@keyframes tempWarn {
+  from { transform: scale(1); }
+  to { transform: scale(1.06); }
+}
+
 .hud-chip--seam {
   gap: 7px;
   padding: 6px 11px;

@@ -1666,10 +1666,21 @@
         this.seamProgress++;
         this.audio.playClick();
         if (this.seamProgress >= pattern.length) {
-          this.score += 300;
+          const coolBonus = this.tempPhase === 'contraction' ? 150 : 0;
+          const totalBonus = 300 + coolBonus;
+          this.score += totalBonus;
           this.audio.playStar();
-          this.showBanner('Seam Complete!', '+300 Bonus Points', 1.6);
-          this.particles.spawnPopup(this.player.x + this.player.w * 0.5, this.player.y - 18, 'SEAM +300!', '#ffe985');
+          this.showBanner(
+            coolBonus ? 'Tight Seam Bonus!' : 'Seam Complete!',
+            `+${totalBonus} Bonus Points`,
+            1.6
+          );
+          this.particles.spawnPopup(
+            this.player.x + this.player.w * 0.5,
+            this.player.y - 18,
+            `SEAM +${totalBonus}!`,
+            coolBonus ? '#96f2ff' : '#ffe985'
+          );
           this.particles.spawnBurst(this.player.x + this.player.w * 0.5, this.player.y + 10, 14, {
             colors: ['#fff5bd', '#f4c85b', '#7df9ee'],
             speedMin: 60,
@@ -1730,8 +1741,11 @@
       const tl = this.threadLine;
       if (!tl) return;
 
-      // Oscillating ambient temperature phase (Expansion = warm/relaxed, Contraction = cool/tight)
-      this.tempPhase = Math.sin(this.time * 0.28) >= 0 ? 'expansion' : 'contraction';
+      // Oscillating ambient temperature phase (faster cycles on Level 2+)
+      const tempRate = this.levelIndex >= 1 ? 0.52 : 0.28;
+      const tempWave = Math.sin(this.time * tempRate);
+      this.tempPhase = tempWave >= 0 ? 'expansion' : 'contraction';
+      this.tempWarning = Math.abs(tempWave) < 0.22;
       const isExpansion = this.tempPhase === 'expansion';
       const tempDriftMult = isExpansion ? 1.28 : 0.72;
 
@@ -2391,7 +2405,9 @@
       if (this.ui.hudTemp && this.ui.hudTempLabel) {
         const isContraction = this.tempPhase === 'contraction';
         this.ui.hudTemp.classList.toggle('is-contraction', isContraction);
-        this.ui.hudTempLabel.textContent = isContraction ? 'CONTRACTION' : 'EXPANSION';
+        this.ui.hudTemp.classList.toggle('is-warning', Boolean(this.tempWarning));
+        const base = isContraction ? 'CONTRACTION' : 'EXPANSION';
+        this.ui.hudTempLabel.textContent = this.tempWarning ? `${base} !` : base;
       }
 
       const starSlots = this.ui.hudStars.querySelectorAll('.star-slot');
