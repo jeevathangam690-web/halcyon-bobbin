@@ -1844,14 +1844,20 @@
         this.hurtPlayer(true);
       }
 
-      // Expressive animations
-      pl.scaleX = lerp(pl.scaleX, 1, dt * 11);
-      pl.scaleY = lerp(pl.scaleY, 1, dt * 11);
+      // Expressive animations & state tracking
+      pl.scaleX = lerp(pl.scaleX, 1, dt * 12);
+      pl.scaleY = lerp(pl.scaleY, 1, dt * 12);
       pl.spinAngle = lerp(pl.spinAngle, 0, dt * 10);
-      if (pl.onGround && Math.abs(pl.vx) > 20) {
-        pl.runCycle += Math.abs(pl.vx) * dt * 0.055;
+      if (pl.onGround && Math.abs(pl.vx) > 18) {
+        pl.animState = 'walk';
+        pl.runCycle += Math.abs(pl.vx) * dt * 0.062;
       } else if (pl.onGround) {
+        pl.animState = 'idle';
         pl.runCycle = 0;
+      } else if (pl.vy < -40) {
+        pl.animState = 'jump';
+      } else {
+        pl.animState = 'fall';
       }
       pl.blinkTimer -= dt;
       if (pl.blinkTimer <= -0.13) pl.blinkTimer = rand(2.4, 5.2);
@@ -3032,57 +3038,128 @@
       if (pl.onGround) {
         ctx.fillStyle = 'rgba(4, 24, 38, 0.28)';
         ctx.beginPath();
-        ctx.ellipse(cx, y + pl.h + 1, 16 * pl.scaleX, 4.5, 0, 0, Math.PI * 2);
+        ctx.ellipse(cx, y + pl.h + 1, 17 * pl.scaleX, 4.8, 0, 0, Math.PI * 2);
         ctx.fill();
       }
+
+      const state = pl.animState || (pl.onGround ? (Math.abs(pl.vx) > 18 ? 'walk' : 'idle') : pl.vy < -40 ? 'jump' : 'fall');
+      const idleBob = state === 'idle' ? Math.sin(this.time * 3.8) * 1.6 : 0;
+      const walkBounce = state === 'walk' ? -Math.abs(Math.sin(pl.runCycle)) * 4.5 : 0;
 
       // Trailing sea-breeze scarf ribbon
       ctx.save();
       ctx.strokeStyle = '#f4c85b';
-      ctx.lineWidth = 6;
+      ctx.lineWidth = 6.5;
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
       ctx.beginPath();
       pl.scarf.forEach((pt, idx) => {
-        if (idx === 0) ctx.moveTo(pt.x - this.camX, pt.y);
-        else ctx.lineTo(pt.x - this.camX, pt.y);
+        if (idx === 0) ctx.moveTo(pt.x - this.camX, pt.y + idleBob * 0.4);
+        else ctx.lineTo(pt.x - this.camX, pt.y + (state === 'fall' ? -idx * 1.8 : 0));
       });
       ctx.stroke();
-      ctx.strokeStyle = '#fff3b8';
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#fff5bd';
+      ctx.lineWidth = 2.2;
       ctx.stroke();
       ctx.restore();
 
       // Bobbin body transform
       ctx.save();
-      ctx.translate(cx, y + pl.h);
-      const tilt = clamp(pl.vx / PHYSICS.runSpeed, -1, 1) * 0.14;
+      ctx.translate(cx, y + pl.h + walkBounce);
+      const tilt =
+        state === 'walk'
+          ? clamp(pl.vx / PHYSICS.runSpeed, -1, 1) * 0.16
+          : state === 'fall'
+            ? clamp(pl.vx / PHYSICS.runSpeed, -1, 1) * 0.08
+            : clamp(pl.vx / PHYSICS.runSpeed, -1, 1) * 0.12;
       ctx.rotate(tilt + pl.spinAngle);
       ctx.scale(pl.scaleX, pl.scaleY);
 
-      // Springy diving boots
-      const stride = pl.onGround ? Math.sin(pl.runCycle) * 5.5 : 4;
-      ctx.fillStyle = '#203849';
-      ctx.beginPath();
-      ctx.roundRect(-12 + stride * 0.6, -7, 11, 7, 4);
-      ctx.roundRect(1 - stride * 0.6, -7, 11, 7, 4);
-      ctx.fill();
+      // Animated little cartoon arms / fins
+      let leftArmY = -20 + idleBob;
+      let rightArmY = -20 + idleBob;
+      let armAngleL = -0.35 + Math.sin(this.time * 3.8) * 0.14;
+      let armAngleR = 0.35 - Math.sin(this.time * 3.8) * 0.14;
+      if (state === 'walk') {
+        const swing = Math.sin(pl.runCycle) * 0.7;
+        armAngleL = -0.25 + swing;
+        armAngleR = 0.25 + swing;
+      } else if (state === 'jump') {
+        armAngleL = -1.15;
+        armAngleR = 1.15;
+        leftArmY = -25;
+        rightArmY = -25;
+      } else if (state === 'fall') {
+        armAngleL = -1.35 + Math.sin(this.time * 16) * 0.18;
+        armAngleR = 1.35 - Math.sin(this.time * 16) * 0.18;
+        leftArmY = -26;
+        rightArmY = -26;
+      }
 
-      // Rounded Bobbin Hull (bottom ivory + top coral enamel)
-      ctx.save();
+      const drawArm = (ax, ay, rot) => {
+        ctx.save();
+        ctx.translate(ax, ay);
+        ctx.rotate(rot);
+        ctx.fillStyle = '#f8f5ec';
+        ctx.strokeStyle = '#183242';
+        ctx.lineWidth = 2.1;
+        ctx.beginPath();
+        ctx.roundRect(-4.5, -3.5, 9, 13, 4.5);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#ff6b6b';
+        ctx.beginPath();
+        ctx.arc(0, 8, 3.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      };
+      drawArm(-16, leftArmY, armAngleL);
+      drawArm(16, rightArmY, armAngleR);
+
+      // Springy cartoon diving boots
+      const stride = state === 'walk' ? Math.sin(pl.runCycle) * 6.5 : 0;
+      const footLiftL = state === 'walk' ? Math.max(0, -Math.cos(pl.runCycle)) * 4.5 : state === 'jump' ? 3 : 0;
+      const footLiftR = state === 'walk' ? Math.max(0, Math.cos(pl.runCycle)) * 4.5 : state === 'jump' ? 5 : 0;
+      const fallSpread = state === 'fall' ? 3.5 : 0;
+
+      ctx.fillStyle = '#1d4c63';
+      ctx.strokeStyle = '#122938';
+      ctx.lineWidth = 1.8;
       ctx.beginPath();
-      ctx.ellipse(0, -21, 16.5, 16.5, 0, 0, Math.PI * 2);
+      ctx.roundRect(-12.5 + stride * 0.65 - fallSpread, -7.5 - footLiftL, 11.5, 7.5, 4);
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.roundRect(1 - stride * 0.65 + fallSpread, -7.5 - footLiftR, 11.5, 7.5, 4);
+      ctx.fill();
+      ctx.stroke();
+
+      // Cute brass boot buckles
+      ctx.fillStyle = '#f4c85b';
+      ctx.fillRect(-9 + stride * 0.65 - fallSpread, -5 - footLiftL, 4, 2.5);
+      ctx.fillRect(4.5 - stride * 0.65 + fallSpread, -5 - footLiftR, 4, 2.5);
+
+      // Rounded Bobbin Hull (bottom cream + top coral enamel + bright cartoon highlight)
+      ctx.save();
+      ctx.translate(0, idleBob);
+      ctx.beginPath();
+      ctx.ellipse(0, -21, 17, 16.8, 0, 0, Math.PI * 2);
       ctx.clip();
 
-      ctx.fillStyle = '#f8f5ec';
-      ctx.fillRect(-18, -22, 36, 20);
-      ctx.fillStyle = '#ff6565';
-      ctx.fillRect(-18, -40, 36, 19);
+      ctx.fillStyle = '#fff9ee';
+      ctx.fillRect(-19, -22, 38, 22);
+      ctx.fillStyle = '#ff6363';
+      ctx.fillRect(-19, -40, 38, 19);
 
-      // Specular highlight
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+      // Cartoon top shine & side coral shade
+      ctx.fillStyle = '#ff8a80';
       ctx.beginPath();
-      ctx.ellipse(-6, -30, 6, 3.5, -0.45, 0, Math.PI * 2);
+      ctx.ellipse(-3, -32, 11, 5.5, -0.25, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+      ctx.beginPath();
+      ctx.ellipse(-6.5, -31.5, 5.5, 2.8, -0.42, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
 
@@ -3090,52 +3167,75 @@
       ctx.strokeStyle = '#183242';
       ctx.lineWidth = 2.4;
       ctx.beginPath();
-      ctx.ellipse(0, -21, 16.5, 16.5, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, -21 + idleBob, 17, 16.8, 0, 0, Math.PI * 2);
       ctx.stroke();
 
-      // Brass center collar belt
+      // Brass center collar belt & rivets
       ctx.fillStyle = '#f4c85b';
       ctx.strokeStyle = '#755011';
       ctx.lineWidth = 1.6;
       ctx.beginPath();
-      ctx.roundRect(-17.5, -24, 35, 6.5, 3.5);
+      ctx.roundRect(-18, -24 + idleBob, 36, 6.8, 3.4);
       ctx.fill();
       ctx.stroke();
-
-      // Little buoy antenna knob on top
-      ctx.fillStyle = '#f4c85b';
-      ctx.fillRect(-2, -43, 4, 6);
-      ctx.fillStyle = '#fff5bd';
+      ctx.fillStyle = '#fff3b8';
       ctx.beginPath();
-      ctx.arc(0, -44, 4, 0, Math.PI * 2);
+      ctx.arc(-10, -20.6 + idleBob, 1.4, 0, Math.PI * 2);
+      ctx.arc(0, -20.6 + idleBob, 1.4, 0, Math.PI * 2);
+      ctx.arc(10, -20.6 + idleBob, 1.4, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Buoy antenna knob on top (bobs gently)
+      ctx.fillStyle = '#f4c85b';
+      ctx.fillRect(-2, -43 + idleBob, 4, 6);
+      ctx.fillStyle = '#fff6c2';
+      ctx.beginPath();
+      ctx.arc(0, -44 + idleBob, 4.4, 0, Math.PI * 2);
       ctx.fill();
       ctx.strokeStyle = '#755011';
       ctx.lineWidth = 1.5;
       ctx.stroke();
 
-      // Expressive glowing visor eyes facing direction
-      const eyeOffsetX = pl.facing * 4.5;
+      // Expressive glowing visor face & rosy cartoon cheeks
+      const eyeOffsetX = pl.facing * 4.2;
       const isBlinking = pl.blinkTimer < 0;
+      const visorY = -32.8 + idleBob + (state === 'jump' ? -1 : state === 'fall' ? 1 : 0);
+
       ctx.fillStyle = '#0c2938';
       ctx.beginPath();
-      ctx.roundRect(eyeOffsetX - 10, -32.5, 20, 10, 5);
+      ctx.roundRect(eyeOffsetX - 10.5, visorY, 21, 10.5, 5.2);
       ctx.fill();
 
-      if (isBlinking) {
-        ctx.strokeStyle = '#8efcf1';
+      // Rosy cheeks
+      ctx.fillStyle = 'rgba(255, 130, 145, 0.52)';
+      ctx.beginPath();
+      ctx.ellipse(eyeOffsetX - 8, visorY + 8.5, 2.8, 1.6, 0, 0, Math.PI * 2);
+      ctx.ellipse(eyeOffsetX + 8, visorY + 8.5, 2.8, 1.6, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (isBlinking && state === 'idle') {
+        ctx.strokeStyle = '#9efffa';
         ctx.lineWidth = 2;
+        ctx.lineCap = 'round';
         ctx.beginPath();
-        ctx.moveTo(eyeOffsetX - 6.5, -27.5);
-        ctx.lineTo(eyeOffsetX - 2, -27.5);
-        ctx.moveTo(eyeOffsetX + 2, -27.5);
-        ctx.lineTo(eyeOffsetX + 6.5, -27.5);
+        ctx.moveTo(eyeOffsetX - 6.8, visorY + 5.2);
+        ctx.lineTo(eyeOffsetX - 2, visorY + 5.2);
+        ctx.moveTo(eyeOffsetX + 2, visorY + 5.2);
+        ctx.lineTo(eyeOffsetX + 6.8, visorY + 5.2);
         ctx.stroke();
       } else {
-        const eyeH = pl.dashTimer > 0 ? 4.2 : 5.4;
+        const eyeRx = state === 'fall' ? 3.2 : 2.9;
+        const eyeRy = state === 'jump' ? 3.4 : state === 'fall' ? 3.6 : pl.dashTimer > 0 ? 2.1 : 2.8;
         ctx.fillStyle = '#9efffa';
         ctx.beginPath();
-        ctx.ellipse(eyeOffsetX - 4.2, -27.5, 2.8, eyeH * 0.5, 0, 0, Math.PI * 2);
-        ctx.ellipse(eyeOffsetX + 4.2, -27.5, 2.8, eyeH * 0.5, 0, 0, Math.PI * 2);
+        ctx.ellipse(eyeOffsetX - 4.4, visorY + 5.2, eyeRx, eyeRy, 0, 0, Math.PI * 2);
+        ctx.ellipse(eyeOffsetX + 4.4, visorY + 5.2, eyeRx, eyeRy, 0, 0, Math.PI * 2);
+        ctx.fill();
+        // Cute sparkling eye glint
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(eyeOffsetX - 5.2, visorY + 4.2, 1.1, 0, Math.PI * 2);
+        ctx.arc(eyeOffsetX + 3.6, visorY + 4.2, 1.1, 0, Math.PI * 2);
         ctx.fill();
       }
 
@@ -3144,7 +3244,7 @@
         ctx.strokeStyle = 'rgba(130, 255, 245, 0.85)';
         ctx.lineWidth = 3;
         ctx.beginPath();
-        ctx.arc(0, -21, 22, 0, Math.PI * 2);
+        ctx.arc(0, -21 + idleBob, 23, 0, Math.PI * 2);
         ctx.stroke();
       }
 
