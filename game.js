@@ -1052,6 +1052,15 @@
         if (code === 'ShiftLeft' || code === 'ShiftRight' || code === 'KeyK' || code === 'KeyX') this.keys.dash = false;
       });
 
+      window.addEventListener('blur', () => {
+        this.keys.left = false;
+        this.keys.right = false;
+        this.keys.jump = false;
+        this.keys.dash = false;
+        this.touch.left = false;
+        this.touch.right = false;
+      });
+
       // UI Buttons
       document.getElementById('btnPlay').addEventListener('click', () => {
         this.audio.unlock();
