@@ -791,6 +791,8 @@
         hudDashFill: document.getElementById('hudDashFill'),
         hudThreadFill: document.getElementById('hudThreadFill'),
         hudThreadPct: document.getElementById('hudThreadPct'),
+        hudTemp: document.getElementById('hudTemp'),
+        hudTempLabel: document.getElementById('hudTempLabel'),
         hudSeamSteps: document.getElementById('hudSeamSteps'),
         hudScore: document.getElementById('hudScore'),
         hudTime: document.getElementById('hudTime'),
@@ -1695,7 +1697,12 @@
       const tl = this.threadLine;
       if (!tl) return;
 
-      tl.windForce = Math.sin(this.time * 1.15) * 0.42 + 0.14;
+      // Oscillating ambient temperature phase (Expansion = warm/relaxed, Contraction = cool/tight)
+      this.tempPhase = Math.sin(this.time * 0.28) >= 0 ? 'expansion' : 'contraction';
+      const isExpansion = this.tempPhase === 'expansion';
+      const tempDriftMult = isExpansion ? 1.28 : 0.72;
+
+      tl.windForce = (Math.sin(this.time * 1.15) * 0.42 + 0.14) * tempDriftMult;
 
       if (this.mode === 'playing') {
         if (this.keys.unwind && tl.thread > 0) {
@@ -2323,6 +2330,12 @@
         this.ui.hudThreadFill.style.width = `${clamp(pct, 0, 100)}%`;
         this.ui.hudThreadFill.classList.toggle('is-low', pct <= 25);
         this.ui.hudThreadPct.textContent = `${pct}%`;
+      }
+
+      if (this.ui.hudTemp && this.ui.hudTempLabel) {
+        const isContraction = this.tempPhase === 'contraction';
+        this.ui.hudTemp.classList.toggle('is-contraction', isContraction);
+        this.ui.hudTempLabel.textContent = isContraction ? 'CONTRACTION' : 'EXPANSION';
       }
 
       const starSlots = this.ui.hudStars.querySelectorAll('.star-slot');
@@ -2980,7 +2993,8 @@
       const by = tl.b.y;
       if (bx < -100 || ax > LOGIC_W + 100) return;
 
-      const slack = 12 + (1 - tl.thread / tl.maxThread) * 34;
+      const tempSlackMult = this.tempPhase === 'contraction' ? 0.62 : 1.32;
+      const slack = (12 + (1 - tl.thread / tl.maxThread) * 34) * tempSlackMult;
       const mx = (ax + bx) * 0.5;
       const my = (ay + by) * 0.5 + slack;
 
@@ -3024,7 +3038,8 @@
         ctx.moveTo(x1, y1);
         ctx.quadraticCurveTo(cx, cy, x2, y2);
         ctx.stroke();
-        // Twisted bright cotton core
+        // Twisted bright cotton core (warm gold during expansion, cool ice-aqua during contraction)
+        ctx.strokeStyle = this.tempPhase === 'contraction' ? '#b6f7ff' : '#fff5cf';
         ctx.strokeStyle = '#fff5cf';
         ctx.lineWidth = 2;
         ctx.setLineDash([6, 4]);

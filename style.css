@@ -414,6 +414,23 @@ kbd {
   font-variant-numeric: tabular-nums;
 }
 
+.hud-chip--temp {
+  gap: 6px;
+  padding: 6px 11px;
+}
+
+.temp-value {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #ffe28a;
+  transition: color 0.3s ease;
+}
+
+.hud-chip--temp.is-contraction .temp-value {
+  color: #96f2ff;
+}
+
 .hud-chip--seam {
   gap: 7px;
   padding: 6px 11px;
